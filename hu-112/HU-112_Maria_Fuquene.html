@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>HU-112 · Precio con el descuento correcto</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1A3A;--ink-2:#4A556E;--ink-3:#66718A;--line:rgba(11,26,58,.15);--accent:#2457F5;--accent-soft:#EEF2FE;--gold:#8A6210;--gold-soft:#FAF5E9;--risk:#C23F2C;--green:#16784F;--sans:"Geist","Segoe UI",system-ui,sans-serif;--mono:"Geist Mono",Consolas,monospace}
+@page{size:A4;margin:14mm 15mm 14mm}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:var(--sans);color:var(--ink);font-size:10pt;line-height:1.45;background:#fff}
+.page{break-before:page}.page:first-of-type{break-before:auto}
+.eyebrow{font:600 8pt/1.6 var(--mono);padding-top:1mm;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:3.5mm}
+h1{text-wrap:balance;font-size:27pt;font-weight:650;letter-spacing:-.025em;line-height:1.08;margin-bottom:3mm}
+h2{font-size:17pt;font-weight:650;letter-spacing:-.02em;line-height:1.15;margin-bottom:2.5mm}
+h3{font-size:11.5pt;font-weight:640;margin:6mm 0 2mm;break-after:avoid}
+p{margin:0 0 2.4mm}b{font-weight:640}
+.by{color:var(--ink-2);margin-bottom:8mm}
+.lead{color:var(--ink-2);font-size:10.6pt;margin-bottom:3.5mm}
+.old{font:500 11pt/1.4 var(--mono);color:var(--risk);text-decoration:line-through;margin-bottom:5mm}
+.story{background:var(--accent-soft);border-left:1.2mm solid var(--accent);border-radius:0 3mm 3mm 0;padding:6mm 7mm;font-size:13.5pt;line-height:1.5;margin-bottom:6mm}
+.story b{color:var(--accent)}
+.lab{font:600 7.6pt/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:2.2mm}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:6mm 0}
+.nums div{padding:4mm 4mm 4mm 0}.nums div+div{padding-left:5mm;border-left:1px solid var(--line)}
+.nums b{display:block;font:500 25pt/1.1 var(--mono);letter-spacing:-.03em}.nums span{color:var(--ink-2);font-size:9.4pt}
+table{width:100%;border-collapse:collapse;font-size:9.2pt;margin-bottom:4mm}
+th{font:600 7.4pt/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:2mm;border-bottom:1.4px solid var(--ink)}
+td{padding:2mm;border-bottom:1px solid var(--line);vertical-align:top}tr{break-inside:avoid}
+.id{font:600 9pt/1.45 var(--mono);white-space:nowrap}.m{font-family:var(--mono);font-size:8.8pt}.nw{white-space:nowrap}
+.tag{display:inline-block;font:600 6.8pt/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:1mm 1.6mm;border-radius:99px;white-space:nowrap}
+.d{background:#E6ECFE;color:#1D47C9}.s{background:#F5ECD6;color:#7E5B12}.c{background:#E3F1EA;color:var(--green)}
+.api{background:var(--ink);color:#fff}
+.box{border:1px solid var(--line);border-radius:3mm;padding:4mm 5mm;break-inside:avoid;margin-bottom:4mm}
+.gold{background:var(--gold-soft);border-color:rgba(138,98,16,.28)}
+code{display:block;background:#0B1A3A;color:#E9EEFB;font:500 8.8pt/1.6 var(--mono);border-radius:2.5mm;padding:3.6mm 4.5mm;margin:0 0 3mm;white-space:pre-wrap}
+code i{font-style:normal;color:#8EE6C0}code u{text-decoration:none;color:#FF9A87}
+ul{margin:0 0 2mm 5mm}li{margin-bottom:1.5mm}
+.note{font-size:8.8pt;color:var(--ink-2)}
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="eyebrow">Entregable · HU-112 · Portal B2B de Pedidos</div>
+  <h1>De «calcular bien» a una historia que se puede probar</h1>
+  <p class="by"><b style="color:var(--ink)">María Fúquene</b> · Prueba técnica para Scrum Analyst &amp; QA Tester · Inteligencias 2026 S.A.S.</p>
+
+  <span class="lab">Texto actual · prioridad alta</span>
+  <p class="old">“Que el portal calcule bien los descuentos”</p>
+
+  <span class="lab">Historia de usuario</span>
+  <div class="story"><b>Como</b> distribuidor, <b>quiero</b> ver en el portal el precio final con el descuento que me corresponde según mi tipo de cliente, el valor de mi pedido y si el producto está en promoción, <b>para</b> pagar el precio correcto desde el principio y confiar en los pedidos que hago por el portal.</div>
+
+  <div class="nums">
+    <div><b>8</b><span>criterios de aceptación</span></div>
+    <div><b>9</b><span>casos de prueba</span></div>
+    <div><b>5</b><span>de los 9 casos son de API</span></div>
+  </div>
+
+  <h3>La regla de negocio</h3>
+  <table>
+    <tr><th>Condición</th><th style="width:32%">Descuento</th><th style="width:20%">Origen</th></tr>
+    <tr><td>Distribuidor mayorista</td><td><b>3&nbsp;%</b></td><td><span class="tag d">dato</span></td></tr>
+    <tr><td>Tienda</td><td><b>0&nbsp;%</b></td><td><span class="tag d">dato</span></td></tr>
+    <tr><td>Pedido superior a $5.000.000</td><td><b>5&nbsp;% adicional</b></td><td><span class="tag d">dato</span></td></tr>
+    <tr><td>Producto en promoción</td><td><b>Sin descuento</b></td><td><span class="tag d">dato</span></td></tr>
+  </table>
+
+  <h3>El error que esta historia debe evitar</h3>
+  <code>GET /api/v1/precios?cliente_id=4587&amp;producto_id=PRD-2201&amp;cantidad=120
+Respondió  { "precio_base": 12500, "descuento": <u>0.30</u>, "precio_final": <u>8750</u> }
+Esperado   { "precio_base": 12500, "descuento": <i>0.03</i>, "precio_final": <i>12125</i> }</code>
+  <p class="note">El valor esperado supone que el cliente 4587 es mayorista (S8). El pedido de 120 × $12.500 = $1.500.000 no supera $5.000.000, así que no recibe el 5&nbsp;% adicional.</p>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Criterios de aceptación</div>
+  <h2>8 criterios, cada uno con un resultado que se puede medir</h2>
+  <p class="lead">Los porcentajes están en los criterios y no en la historia: si cambia la regla, cambia el criterio. Los ejemplos son cálculos a partir de la regla.</p>
+  <table>
+    <tr><th style="width:9%">ID</th><th style="width:25%">Dado que</th><th style="width:19%">Cuando</th><th>Entonces</th><th style="width:12%">Origen</th><th style="width:11%">Caso</th></tr>
+    <tr><td class="id">CA-01</td><td>soy distribuidor mayorista y el producto no está en promoción</td><td>consulto el precio y mi pedido no supera $5.000.000</td><td>veo <b>3&nbsp;%</b> de descuento, redondeado al peso: $12.500 → <b>$12.125</b></td><td>Regla, S5</td><td class="m">TC-01 TC-02</td></tr>
+    <tr><td class="id">CA-02</td><td>soy tienda y el producto no está en promoción</td><td>consulto el precio y mi pedido no supera $5.000.000</td><td>veo <b>0&nbsp;%</b> de descuento: $12.500 → <b>$12.500</b></td><td>Regla</td><td class="m">TC-03</td></tr>
+    <tr><td class="id">CA-03</td><td>el producto está en promoción</td><td>cualquier cliente consulta el precio</td><td>el descuento es <b>0&nbsp;%</b> y ese producto no suma para superar $5.000.000</td><td>Regla, S4</td><td class="m">TC-04</td></tr>
+    <tr><td class="id">CA-04</td><td>soy distribuidor mayorista, sin promociones, y mi pedido supera $5.000.000 antes de descuentos</td><td>reviso el total</td><td>recibo <b>8&nbsp;%</b> (3&nbsp;% + 5&nbsp;%): $6.000.000 → <b>$5.520.000</b></td><td>Regla, S1, S2, S7</td><td class="m">TC-08</td></tr>
+    <tr><td class="id">CA-05</td><td>soy tienda, sin promociones, y mi pedido supera $5.000.000</td><td>reviso el total</td><td>recibo <b>5&nbsp;%</b>: $6.000.000 → <b>$5.700.000</b></td><td>Regla, S1, S3, S7</td><td class="m">TC-09</td></tr>
+    <tr><td class="id">CA-06</td><td>mi pedido es de exactamente $5.000.000</td><td>reviso el total</td><td><b>no</b> recibo el 5&nbsp;% adicional, porque la regla dice «superiores a»</td><td>Regla</td><td class="m">TC-07</td></tr>
+    <tr><td class="id">CA-07</td><td>la consulta no trae un token válido</td><td>se pide un precio a la API</td><td>responde <b>401</b> y no entrega ningún dato</td><td>Seguridad</td><td class="m">TC-05</td></tr>
+    <tr><td class="id">CA-08</td><td>la cantidad es cero o negativa, o el cliente no existe o no tiene un tipo reconocido</td><td>se pide un precio a la API</td><td>responde un <b>error claro</b>, sin precio y sin descuento</td><td>S6, validación</td><td class="m">TC-06</td></tr>
+  </table>
+  <div class="box"><span class="lab">Nota sobre el alcance</span><p style="margin:0">El caso dice que los usuarios del portal son distribuidores y asesores comerciales, y la regla también nombra a las tiendas. Por eso CA-02 y CA-05 prueban el tipo de cliente «tienda», sea quien sea la persona que monte el pedido.</p></div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Casos de prueba</div>
+  <h2>9 casos: camino feliz, valores límite y errores</h2>
+  <p class="lead">Precondición común: PRD-2201 cuesta $12.500 y no está en promoción; el cliente 4587 es mayorista (S8). Estado: ejecutados en Postman contra un servicio simulado (9 de 9 con la regla corregida); por ejecutar en el ambiente real.</p>
+  <table>
+    <tr><th style="width:9%">Caso</th><th style="width:11%">Dónde</th><th style="width:10%">Prueba</th><th>Datos y pasos</th><th style="width:31%">Resultado esperado</th></tr>
+    <tr><td class="id">TC-01</td><td><span class="tag c">Portal</span></td><td class="m">CA-01</td><td>Entrar con el cliente 4587, agregar 120 unidades de PRD-2201 y ver el precio</td><td>3&nbsp;% · <b>$12.125</b> por unidad · total $1.455.000</td></tr>
+    <tr><td class="id">TC-02</td><td><span class="tag api">API</span></td><td class="m">CA-01</td><td>Consulta del caso, con token: cliente 4587, PRD-2201, cantidad 120</td><td class="m">200 · descuento 0.03 · precio_final 12125</td></tr>
+    <tr><td class="id">TC-03</td><td><span class="tag api">API</span></td><td class="m">CA-02</td><td>Con token: cliente 5120 (tienda)*, PRD-2201, cantidad 120</td><td class="m">200 · descuento 0.00 · precio_final 12500</td></tr>
+    <tr><td class="id">TC-04</td><td><span class="tag api">API</span></td><td class="m">CA-03</td><td>Con token: cliente 4587, PRD-3300 en promoción*, cantidad 120</td><td class="m">200 · descuento 0.00 · precio_final = precio_base</td></tr>
+    <tr><td class="id">TC-05</td><td><span class="tag api">API</span></td><td class="m">CA-07</td><td>La consulta del TC-02, sin token</td><td class="m">401 · ningún dato</td></tr>
+    <tr><td class="id">TC-06</td><td><span class="tag api">API</span></td><td class="m">CA-08</td><td>Con token, cuatro variantes: a) cantidad 0; b) cantidad −1; c) cliente inexistente; d) cliente sin tipo reconocido*</td><td><span class="m">400**</span> · mensaje de error · ningún precio</td></tr>
+    <tr><td class="id">TC-07</td><td><span class="tag c">Portal</span></td><td class="m">CA-06</td><td>Mayorista, 400 × $12.500 = <b>$5.000.000</b> (el borde)</td><td>Solo 3&nbsp;% · total <b>$4.850.000</b></td></tr>
+    <tr><td class="id">TC-08</td><td><span class="tag c">Portal</span></td><td class="m">CA-04</td><td>Mayorista, 401 × $12.500 = <b>$5.012.500</b> (una unidad más)</td><td>8&nbsp;% · total <b>$4.611.500</b></td></tr>
+    <tr><td class="id">TC-09</td><td><span class="tag c">Portal</span></td><td class="m">CA-05</td><td>Tienda*, 401 × $12.500 = <b>$5.012.500</b></td><td>5&nbsp;% · total <b>$4.761.875</b></td></tr>
+  </table>
+  <p class="note">* Datos de prueba ilustrativos: se crean en el ambiente de pruebas. ** Código supuesto: se confirma con backend; lo obligatorio es que haya error y ningún precio.</p>
+
+  <div class="box"><span class="lab">Ejemplo completo · TC-08</span>
+    <p><b>Precondiciones:</b> el cliente es mayorista; el producto cuesta $12.500 y no está en promoción.</p>
+    <p><b>Pasos:</b> 1) entrar al portal con el cliente 4587; 2) agregar 401 unidades de PRD-2201; 3) revisar el total.</p>
+    <p><b>Esperado:</b> subtotal $5.012.500; descuento 8&nbsp;% ($401.000); total $4.611.500.</p>
+    <p style="margin:0"><b>Evidencia al ejecutar:</b> resultado obtenido, pasa o falla, fecha, responsable y versión probada.</p></div>
+  <div class="box gold"><span class="lab">El caso que habría detectado el error del piloto</span><p style="margin:0"><b>TC-02</b> espera descuento 0.03 y precio final 12125. El servicio respondió 0.30 y 8750: el caso falla y el error se ve antes de publicar.</p></div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Supuestos y decisiones</div>
+  <h2>Lo que la regla no dice, y cómo lo resolví</h2>
+  <p class="lead">Son supuestos para validar con Laura antes del sprint. Sin su confirmación, la historia no cumple la Definition of Ready.</p>
+  <table>
+    <tr><th style="width:7%">#</th><th style="width:29%">Supuesto</th><th>Con el supuesto</th><th style="width:22%">Si fuera lo contrario</th><th style="width:13%">Cambia</th></tr>
+    <tr><td class="id">S1</td><td>El umbral de $5.000.000 se mide antes del 3&nbsp;%</td><td>Mayorista, $5.100.000: 8&nbsp;% → $4.692.000</td><td>Queda en $4.947.000: solo 3&nbsp;%</td><td class="m nw">$255.000</td></tr>
+    <tr><td class="id">S2</td><td>El 3&nbsp;% y el 5&nbsp;% se suman</td><td>Mayorista, $6.000.000: 8&nbsp;% → $5.520.000</td><td>Uno tras otro: $5.529.000</td><td class="m nw">$9.000</td></tr>
+    <tr><td class="id">S3</td><td>La tienda también recibe el 5&nbsp;%</td><td>Tienda, $6.000.000 → $5.700.000</td><td>No lo recibe: $6.000.000</td><td class="m nw">$300.000</td></tr>
+    <tr><td class="id">S4</td><td>Lo que está en promoción no cuenta para el umbral</td><td>Mayorista, $4.000.000 + $2.000.000 en promoción → $5.880.000</td><td>Sí cuenta: $5.680.000</td><td class="m nw">$200.000</td></tr>
+    <tr><td class="id">S5</td><td colspan="4">El precio se redondea al peso.</td></tr>
+    <tr><td class="id">S6</td><td colspan="4">Un cliente sin tipo reconocido recibe error, nunca un descuento por defecto.</td></tr>
+    <tr><td class="id">S7</td><td colspan="4">El 5&nbsp;% se aplica al total del pedido, no a un solo producto.</td></tr>
+    <tr><td class="id">S8</td><td colspan="4">El cliente 4587 es distribuidor mayorista; se verifica en Odoo.</td></tr>
+  </table>
+
+  <h3>Decisiones y por qué</h3>
+  <table>
+    <tr><th style="width:38%">Decisión</th><th>Por qué</th></tr>
+    <tr><td><b>5 de 9 casos van directo a la API</b></td><td>El error estaba en el servicio de precios: ahí se comprueba sin depender de la pantalla.</td></tr>
+    <tr><td><b>El 5&nbsp;% se prueba en el portal</b></td><td>La consulta del caso recibe un producto; el umbral depende del pedido completo.</td></tr>
+    <tr><td><b>Los límites son 400 y 401 unidades</b></td><td>Con un producto de $12.500, son los valores reales a cada lado de $5.000.000.</td></tr>
+    <tr><td><b>La seguridad es un criterio</b></td><td>El caso muestra un endpoint sin autenticación; aquí se exige 401 desde la historia.</td></tr>
+  </table>
+
+  <div class="box"><span class="lab">Lo que queda pendiente</span>
+    <ul style="margin-bottom:0"><li><b>Laura:</b> confirmar S1 a S7. Primero S3 y S1, que son los que más cambian el total. S8 se verifica en Odoo.</li><li><b>Backend:</b> confirmar el código de error de TC-06.</li><li><b>QA:</b> al confirmarse S4, S5 y S7, agregar un pedido mixto ($4.000.000 + $2.000.000 en promoción → $5.880.000), un precio que obligue a redondear y un pedido con varios productos. Hoy no están entre los 9.</li></ul></div>
+</section>
+</body>
+</html>

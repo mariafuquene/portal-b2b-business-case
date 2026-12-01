@@ -1,0 +1,617 @@
+{
+  "info": {
+    "name": "HU-112 · Descuentos del Portal B2B",
+    "description": "Casos de prueba de la HU-112 contra un servicio SIMULADO (servidor-simulado.js). No prueba el sistema real.\n\nAmbientes:\n1. Piloto: devuelve 30 % al mayorista, como en el caso.\n2. Corregido: aplica la regla (3 %).\n\nLos supuestos S1 a S8 están por confirmar con Laura. Los clientes 5120 y 7001, el producto PRD-3300 y el token son datos de prueba ilustrativos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1 · API de precios (TC-02 a TC-06)",
+      "description": "Los 5 casos que la HU-112 define por API.",
+      "item": [
+        {
+          "name": "TC-02 · Mayorista: 3 % (el que habría detectado el error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-02 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-02 · descuento 0.03\", () => pm.expect(r.descuento).to.eql(0.03));",
+                  "pm.test(\"TC-02 · precio_final 12125\", () => pm.expect(r.precio_final).to.eql(12125));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=4587&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-01. La misma consulta del caso. Esperado: 200 · descuento 0.03 · precio_final 12125. En el piloto respondió 0.30 y 8750."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-03 · Tienda: 0 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-03 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-03 · descuento 0\", () => pm.expect(r.descuento).to.eql(0));",
+                  "pm.test(\"TC-03 · precio_final 12500\", () => pm.expect(r.precio_final).to.eql(12500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=5120&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "5120"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-02. Esperado: 200 · descuento 0 · precio_final 12500."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-04 · Producto en promoción: 0 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-04 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-04 · descuento 0\", () => pm.expect(r.descuento).to.eql(0));",
+                  "pm.test(\"TC-04 · precio_final igual a precio_base\", () => pm.expect(r.precio_final).to.eql(r.precio_base));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=4587&producto_id=PRD-3300&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-3300"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-03. Esperado: 200 · descuento 0 · precio_final igual a precio_base."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-05 · Sin token: 401 y ningún dato",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-05 · responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"TC-05 · no entrega ningún dato\", () => pm.expect(r).to.not.have.any.keys(\"precio_base\", \"precio_final\", \"descuento\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=4587&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-07. La consulta del TC-02, sin token."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06a · Cantidad 0: error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-06a · responde 400\", () => pm.response.to.have.status(400)); // código por confirmar con backend",
+                  "pm.test(\"TC-06a · trae un mensaje de error\", () => pm.expect(r.error).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"TC-06a · no entrega precio ni descuento\", () => pm.expect(r).to.not.have.any.keys(\"precio_base\", \"precio_final\", \"descuento\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=4587&producto_id=PRD-2201&cantidad=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "CA-08."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06b · Cantidad −1: error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-06b · responde 400\", () => pm.response.to.have.status(400)); // código por confirmar con backend",
+                  "pm.test(\"TC-06b · trae un mensaje de error\", () => pm.expect(r.error).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"TC-06b · no entrega precio ni descuento\", () => pm.expect(r).to.not.have.any.keys(\"precio_base\", \"precio_final\", \"descuento\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=4587&producto_id=PRD-2201&cantidad=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "-1"
+                }
+              ]
+            },
+            "description": "CA-08."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06c · Cliente inexistente: error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-06c · responde 400\", () => pm.response.to.have.status(400)); // código por confirmar con backend",
+                  "pm.test(\"TC-06c · trae un mensaje de error\", () => pm.expect(r.error).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"TC-06c · no entrega precio ni descuento\", () => pm.expect(r).to.not.have.any.keys(\"precio_base\", \"precio_final\", \"descuento\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=9999&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "9999"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-08."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06d · Cliente sin tipo reconocido: error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-06d · responde 400\", () => pm.response.to.have.status(400)); // código por confirmar con backend",
+                  "pm.test(\"TC-06d · trae un mensaje de error\", () => pm.expect(r.error).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"TC-06d · no entrega precio ni descuento\", () => pm.expect(r).to.not.have.any.keys(\"precio_base\", \"precio_final\", \"descuento\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/precios?cliente_id=7001&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "precios"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "7001"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-08 y supuesto S6: nunca un descuento por defecto."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 · Total del pedido (TC-01, TC-07, TC-08 y TC-09)",
+      "description": "En la HU-112 estos 4 casos se prueban en el portal. Aquí se comprueba el mismo cálculo con una ruta ilustrativa del servicio simulado.",
+      "item": [
+        {
+          "name": "TC-01 · Mayorista, 120 unidades: 3 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-01 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-01 · descuento 0.03\", () => pm.expect(r.descuento).to.eql(0.03));",
+                  "pm.test(\"TC-01 · precio_unitario 12125\", () => pm.expect(r.precio_unitario).to.eql(12125));",
+                  "pm.test(\"TC-01 · total 1455000\", () => pm.expect(r.total).to.eql(1455000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/total?cliente_id=4587&producto_id=PRD-2201&cantidad=120",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "total"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "120"
+                }
+              ]
+            },
+            "description": "CA-01. 120 × $12.500 = $1.500.000. Esperado: 3 % · $12.125 por unidad · total $1.455.000."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-07 · Mayorista, $5.000.000 exactos: solo 3 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-07 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-07 · descuento 0.03\", () => pm.expect(r.descuento).to.eql(0.03));",
+                  "pm.test(\"TC-07 · subtotal 5000000\", () => pm.expect(r.subtotal).to.eql(5000000));",
+                  "pm.test(\"TC-07 · total 4850000\", () => pm.expect(r.total).to.eql(4850000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/total?cliente_id=4587&producto_id=PRD-2201&cantidad=400",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "total"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "400"
+                }
+              ]
+            },
+            "description": "CA-06. El borde: 400 × $12.500 = $5.000.000. La regla dice «superiores a»."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-08 · Mayorista, una unidad más: 8 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-08 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-08 · descuento 0.08\", () => pm.expect(r.descuento).to.eql(0.08));",
+                  "pm.test(\"TC-08 · subtotal 5012500\", () => pm.expect(r.subtotal).to.eql(5012500));",
+                  "pm.test(\"TC-08 · total 4611500\", () => pm.expect(r.total).to.eql(4611500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/total?cliente_id=4587&producto_id=PRD-2201&cantidad=401",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "total"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "4587"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "401"
+                }
+              ]
+            },
+            "description": "CA-04, supuestos S1, S2 y S7. 401 × $12.500 = $5.012.500."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-09 · Tienda, una unidad más: 5 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"TC-09 · responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TC-09 · descuento 0.05\", () => pm.expect(r.descuento).to.eql(0.05));",
+                  "pm.test(\"TC-09 · subtotal 5012500\", () => pm.expect(r.subtotal).to.eql(5012500));",
+                  "pm.test(\"TC-09 · total 4761875\", () => pm.expect(r.total).to.eql(4761875));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/total?cliente_id=5120&producto_id=PRD-2201&cantidad=401",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "total"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "5120"
+                },
+                {
+                  "key": "producto_id",
+                  "value": "PRD-2201"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "401"
+                }
+              ]
+            },
+            "description": "CA-05, supuestos S1, S3 y S7."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
